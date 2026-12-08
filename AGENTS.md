@@ -24,7 +24,7 @@ This project is a Figma plugin that syncs Google Sheets data into layers.
 ## Coding Style & Naming Conventions
 - Language: TypeScript (strict mode), plus minimal Node scripts.
 - Indentation: 2 spaces.
-- Prefer single quotes and trailing semicolons (match existing source).
+- Prefer single quotes and trailing semicolons (match existing source). There is no Prettier config, so `npm run format` would switch files to double quotes; don't run it over existing source.
 - File names use kebab-case (for example `sheet-fetcher.ts`, `sync-engine.ts`).
 - Keep parsing/sync logic in `src/core/`; keep UI messaging boundaries explicit in `src/messages.ts`.
 
