@@ -1,8 +1,10 @@
 # Dependencies
 node_modules/
 
-# Build output
+# Build output and tool caches
 dist/
+*.tsbuildinfo
+.eslintcache
 
 # IDE
 .idea/
@@ -19,32 +21,31 @@ Thumbs.db
 *.log
 npm-debug.log*
 
-# Test coverage
+# Test output and local review captures
 coverage/
+/qa/
+/test-results/
+/playwright-report/
 
-# Environment
+# Local environment files (keep shareable examples)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # Wrangler local state and secrets
 .wrangler/
 .dev.vars
 .dev.vars.*
+!.dev.vars.example
 
-# TypeScript cache
-*.tsbuildinfo
+# Local artwork and reference files (published media lives in community/)
+/assets/
+/reference/
 
-# Project-specific
-/assets
-/reference
+# Local planning and agent files
 tickets/
+specs/
 implementation-progress.md
 notes.md
 codebase_analysis.md
 .claude/
-
-# Claude Code
-
-# Local planning documents
-specs/
