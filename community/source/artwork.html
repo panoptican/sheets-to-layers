@@ -68,12 +68,6 @@
   .table-title { padding:9px 13px; font:11px Menlo,monospace; color:#3c5343; background:#f6f9f1; border-bottom:1px solid #c1c9bd; }
   .table-shell img { width:100%; display:block; }
   .table-shell .after { position:absolute; bottom:0; left:0; }
-  #action { background:#eee7f7; }
-  #action .panel { left:50px; top:99px; }
-  #action .score { top:195px; left:544px; transform:scale(.96); transform-origin:top left; }
-  #action .act-title { position:absolute; top:89px; left:543px; width:384px; font-size:39px; }
-  #action .act-layer { position:absolute; left:545px; top:478px; font:14px Menlo,monospace; color:#55356f; }
-  .review-shot, .result-shot { position:absolute; inset:0; }
   [hidden] { display:none !important; }
 </style>
 <main>
@@ -103,12 +97,6 @@
     <div class="copy"><h2>Eight seasons.<br>One sync.</h2><p>The batting sheet fills the stats, loads player photos, and swaps the team badges.</p><div class="keys"><span>#Season</span><span>#Image</span><span>#Team</span></div></div>
     <div class="table-shell"><div class="table-title">Table // batting</div><img src="batting-template.png" alt="Batting table with empty text layers"><img class="after" src="batting-table.png" alt="Completed Playground batting table"></div>
   </div>
-  <div id="action" class="scene" hidden>
-    <h2 class="act-title"></h2>
-    <div class="panel"><img src="preview.png" alt=""><img class="review-shot" src="review.png" alt=""><img class="result-shot" src="result.png" alt=""><div class="cell-outline"></div></div>
-    <div class="score"></div><div class="act-layer"></div>
-    <svg class="pointer" viewBox="0 0 24 29"><use href="#pointer-shape"/></svg>
-  </div>
   <div class="folio"><span id="foot"></span><span id="tail"></span></div>
 </main>
 <template id="card"><div class="top"><span>BATTING</span><span>2024</span></div><div class="number">54</div><div class="stat">Home runs</div><img class="ball" src="baseball.webp" alt=""><div class="byline"><strong>Shohei Ohtani</strong><small>LOS ANGELES</small></div></template>
@@ -119,49 +107,13 @@
     intro: ['Google Sheets → Figma', 'Batting worksheet', 'Figma scorecard'],
     bind: ['Click to bind', 'Column HR  /  Data row 7', 'Sheets to Layers preview'],
     full: ['Playground', 'Sheets to Layers Playground', 'Batting worksheet'],
-    action: ['Walkthrough', 'Sheets to Layers preview', 'Figma scorecard']
   };
-  const clamp = x => Math.max(0, Math.min(1, x));
-  const ease = x => { const t = clamp(x); return t*t*(3-2*t); };
   function show(id) {
     for(const n of document.querySelectorAll('.scene')) n.hidden = n.id !== id;
     const [section,foot,tail] = captions[id];
     one('#section').textContent=section; one('#foot').textContent=foot; one('#tail').textContent=tail;
   }
-  const lead = one('#lead'), length = lead.getTotalLength();
-  function drawLead(amount) {
-    lead.style.strokeDasharray = length; lead.style.strokeDashoffset = length*(1-amount);
-    one('#tip').style.opacity=clamp((amount-.91)/.09);
-  }
-  function still(id) { show(id); drawLead(1); one('.table-shell .after').style.clipPath='none'; }
-  function frame(t) {
-    if(t<4.6) {
-      show('intro'); drawLead(ease((t-.25)/1.55)); return;
-    }
-    if(t>=17.5) {
-      show('full');
-      const reveal = ease((t-18.5)/1.4);
-      one('.table-shell .after').style.clipPath='inset(0 0 '+100*(1-reveal)+'% 0)';
-      return;
-    }
-    show('action');
-    const bound=t>=7.55, reviewed=t>=11.0, filled=t>=14.4;
-    one('.act-title').innerHTML=filled?'The layer now<br>reads 54.':reviewed?'Sync the layer.':bound?'Review the sync.':'Click the 2024<br>home run total.';
-    one('.act-layer').textContent=bound?'T   Home runs #HR.7':'T   Home runs';
-    one('#action .number').textContent=filled?'54':'—';
-    one('.review-shot').hidden=!reviewed;
-    one('.result-shot').hidden=!filled;
-    one('#action .cell-outline').hidden=!bound||reviewed;
-    const p=one('#action .pointer');
-    const lerp=(a,b,v)=>a+(b-a)*ease(v);
-    let x=lerp(397,315,(t-5.2)/2), y=lerp(422,384,(t-5.2)/2);
-    if(t>8.8){x=lerp(315,170,(t-8.8)/1.7);y=lerp(384,469,(t-8.8)/1.7);}
-    if(reviewed){x=lerp(170,153,(t-12.6)/.9);y=469;}
-    p.style.left=x+'px';p.style.top=y+'px';p.style.opacity=filled?'0':'1';
-    const click=[7.55,11,14.4].reduce((m,k)=>Math.max(m,clamp(1-Math.abs(t-k)/.2)),0);
-    p.style.transform='scale('+(1-.24*click)+')';p.style.transformOrigin='top left';
-    one('#action .score').style.transform='scale('+(0.96+0.025*Math.sin(Math.PI*clamp((t-14.4)/.45)))+')';
-  }
-  window.still=still; window.frame=frame; still('intro');
+  window.still = show;
+  show('intro');
 </script>
 </html>
