@@ -4,6 +4,6 @@ Give anyone with the link permission to view the sheet, then paste its URL into 
 
 For a whole grid, add `@#` to the name of the Auto Layout frame that holds your first card. The plugin repeats the card for each data row. Other columns can supply image URLs, choose component variants, or set layer colors.
 
-Try the Sheets to Layers Playground to fill a baseball scorecard and an eight-season batting table. The [designer guide](https://github.com/panoptican/sheets-to-layers/blob/main/DESIGNER_GUIDE.md) covers layer names, images, and working with multiple worksheet tabs.
+Try the [Sheets to Layers Playground](https://www.figma.com/community/file/1712882526129001251) to fill a baseball scorecard and an eight-season batting table. The [designer guide](https://github.com/panoptican/sheets-to-layers/blob/main/DESIGNER_GUIDE.md) covers layer names, images, and working with multiple worksheet tabs.
 
 Inspired by [Google Sheets Sync](https://docs.sheetssync.app/) by [Dave Williames](https://www.figma.com/@Dave).
