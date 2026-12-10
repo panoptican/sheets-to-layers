@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Sheets to Layers · Community artwork</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { --ink: #241d26; --plum: #4a2354; --violet: #824ccd; --paper: #fff3db; --pink: #fde4e0; --green: #137744; }
+  body { margin: 0; color: var(--ink); font: 18px 'Helvetica Neue', Arial, sans-serif; }
+  main { width: 960px; height: 540px; overflow: hidden; position: relative; background: var(--pink); }
+  header, .folio { display: flex; align-items: center; gap: 11px; position: absolute; left: 40px; right: 40px; }
+  header { top: 24px; height: 29px; font-size: 17px; font-weight: 600; letter-spacing: -.5px; z-index: 5; }
+  header img { width: 27px; height: 27px; border-radius: 5px; }
+  header .line { height: 1px; background: currentColor; opacity: .28; flex: 1; margin: 0 6px; }
+  .mono, .folio, .kicker, .cap { font: 11px/1.25 Menlo, monospace; letter-spacing: .6px; text-transform: uppercase; }
+  .folio { bottom: 18px; justify-content: space-between; font-size: 10px; }
+  .scene { position: absolute; inset: 0; }
+  h1, h2, p { margin: 0; }
+  h1,h2 { font-weight: 550; letter-spacing: -.066em; line-height: .99; }
+  h1 { font-size: 56px; }
+  h2 { font-size: 52px; }
+  .hero-title { position: absolute; left: 39px; top: 84px; }
+  .sheet { position: absolute; left: 40px; top: 203px; width: 377px; background: #fffdfa; border: 1px solid #bcaeaa; border-radius: 8px; box-shadow: 0 6px 0 #4021380c; overflow: hidden; }
+  .sheet-top { background: #e8eee5; display:flex; align-items:center; gap: 8px; font-size: 15px; font-weight:600; padding: 12px 14px; border-bottom: 1px solid #becbbf; }
+  .grid-icon { display:inline-grid; grid-template-columns:repeat(2,4px); grid-template-rows:repeat(3,3px); gap:1px; background:white; border:3px solid #18734a; border-radius:2px; }
+  .grid-icon i { background:#18734a; }
+  .sheet table { width:100%; border-collapse: collapse; table-layout:fixed; font: 17px/1.1 Menlo, monospace; text-align:center; }
+  .sheet th,.sheet td { border-right:1px solid #deddd8; border-bottom:1px solid #deddd8; height:34px; }
+  .sheet th:first-child,.sheet td:first-child { width:92px; }
+  .sheet tr:last-child td { border-bottom:0; }
+  .sheet tr>*:last-child { border-right:0; }
+  .sheet th { font:600 15px 'Helvetica Neue',Arial,sans-serif; background:#fffefa; }
+  .sheet td.hot { background: #e2f2ce; outline: 2.5px solid var(--green); outline-offset:-2px; font-weight:700; color:#165232; position:relative; }
+  .sheet td.hot:after { content:''; position:absolute; right:-2px; bottom:-2px; height:6px; width:6px; background:var(--green); }
+  .sheet-note { position:absolute; left:40px; top:411px; max-width:360px; font-size:19px; line-height:1.24; letter-spacing:-.4px; }
+  .score { position:absolute; width:353px; height:278px; color:var(--paper); background:var(--plum); border-radius:7px; overflow:hidden; box-shadow:0 7px 0 #40213816; }
+  .score .top { position:absolute; left:19px; right:19px; top:14px; display:flex; justify-content:space-between; padding-bottom:9px; border-bottom:1px solid #fff3db88; font:11px Menlo,monospace; letter-spacing:1px; }
+  .score .number { position:absolute; left:14px; top:28px; font: italic 700 128px/.99 Georgia,serif; letter-spacing:-12px; }
+  .score .stat { position:absolute; left:22px; top:159px; font: 700 21px/1 'Helvetica Neue',Arial,sans-serif; letter-spacing:-.6px; }
+  .score .ball { position:absolute; right:-12px; top:45px; width:161px; height:161px; object-fit:contain; transform:rotate(-10deg); }
+  .score .byline { position:absolute; bottom:0; height:73px; width:100%; background:var(--paper); color:var(--plum); padding:9px 18px; border-top:5px solid #d95f48; }
+  .byline strong { font:italic 700 31px/1.02 Georgia,serif; letter-spacing:-1.6px; }
+  .byline small { display:block; font:10px Menlo,monospace; letter-spacing:1.2px; margin-top:5px; }
+  #intro .score { left:559px; top:177px; transform:rotate(2deg); }
+  .wire { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .stroke { fill:none; stroke:#8651cf; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
+  #bind { background:#eee7f7; }
+  #bind .copy { position:absolute; left:40px; top:105px; width:455px; }
+  #bind h2 { max-width:440px; font-size:54px; }
+  #bind .copy p { margin-top:19px; max-width:370px; font-size:20px; line-height:1.28; letter-spacing:-.5px; }
+  .layer-wrap { position:absolute; left:42px; top:327px; }
+  .binding { display:inline-flex; gap:13px; align-items:center; background:#f9f6fd; border:1.5px solid #9d83c0; border-radius:5px; padding:12px 16px; font-size:23px; letter-spacing:-.7px; color:#422352; }
+  .binding b { color:#66339d; }
+  .layer-wrap .cap { color:#5c4168; margin-bottom:9px; }
+  .panel { position:absolute; width:390px; height:395px; border-radius:0 0 7px 7px; box-shadow:0 5px 16px #38203a1f; background:white; }
+  .panel img { width:100%; height:100%; display:block; border-radius:inherit; }
+  .panel:before { content:'Sheets to Layers'; position:absolute; left:0; right:0; bottom:100%; height:26px; display:flex; align-items:center; padding-left:30px; border-radius:7px 7px 0 0; background:white url('icon.png') 10px center/13px 13px no-repeat; box-shadow:inset 0 -1px #eee; font:600 11px Arial,sans-serif; color:#222; }
+  .cell-outline { position:absolute; left:232px; top:271.5px; width:62.5px; height:29px; border:2px solid #844ac7; background:#b482fa19; }
+  .pointer { position:absolute; width:24px; height:29px; filter:drop-shadow(0 1px 1px #0006); }
+  #bind .panel { left:520px; top:98px; }
+  #bind .pointer { left:790px; top:391px; }
+  #full { background:#e9eee4; }
+  #full .copy { position:absolute; left:40px; top:118px; width:307px; }
+  #full h2 { font-size:49px; }
+  #full .copy p { margin-top:19px; font-size:19px; line-height:1.29; letter-spacing:-.45px; max-width:276px; }
+  #full .keys { margin-top:24px; display:flex; flex-wrap:wrap; gap:6px; max-width:265px; }
+  #full .keys span { font:13px Menlo,monospace; border:1px solid #91aa93; color:#20593c; padding:6px 9px; border-radius:4px; background:#f8fbf1; }
+  .table-shell { position:absolute; left:368px; top:112px; width:552px; border:1px solid #b5bdb4; border-radius:7px; background:#fff; box-shadow:0 5px 0 #30432a12; overflow:hidden; }
+  .table-title { padding:9px 13px; font:11px Menlo,monospace; color:#3c5343; background:#f6f9f1; border-bottom:1px solid #c1c9bd; }
+  .table-shell img { width:100%; display:block; }
+  .table-shell .after { position:absolute; bottom:0; left:0; }
+  #action { background:#eee7f7; }
+  #action .panel { left:50px; top:99px; }
+  #action .score { top:195px; left:544px; transform:scale(.96); transform-origin:top left; }
+  #action .act-title { position:absolute; top:89px; left:543px; width:384px; font-size:39px; }
+  #action .act-layer { position:absolute; left:545px; top:478px; font:14px Menlo,monospace; color:#55356f; }
+  .review-shot, .result-shot { position:absolute; inset:0; }
+  [hidden] { display:none !important; }
+</style>
+<main>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="pointer-shape" viewBox="0 0 24 29"><path d="M2 1.7 21.4 15l-9 .9 3.8 8.2-4.5 2L8 18 2.3 23Z" fill="#241d26" stroke="white" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  </defs></svg>
+  <header><img src="icon.png" alt=""><span>Sheets to Layers</span><span class="line"></span><span class="mono" id="section"></span></header>
+  <div id="intro" class="scene">
+    <h1 class="hero-title">From cell to scorecard.</h1>
+    <div class="sheet">
+      <div class="sheet-top"><span class="grid-icon"><i></i><i></i><i></i><i></i><i></i><i></i></span>batting</div>
+      <table><thead><tr><th>Season</th><th>G</th><th>HR</th><th>WAR</th></tr></thead>
+        <tbody><tr><td>2023</td><td>135</td><td>44</td><td>6.1</td></tr><tr><td>2024</td><td>159</td><td class="hot">54</td><td>9.2</td></tr><tr><td>2025</td><td>158</td><td>55</td><td>6.6</td></tr></tbody>
+      </table>
+    </div>
+    <p class="sheet-note">Use a value from Google Sheets to fill a text layer in Figma.</p>
+    <div class="score"></div>
+    <svg class="wire" viewBox="0 0 960 540"><path id="lead" class="stroke" d="M304 332 C340 391 448 413 463 348 C475 294 405 290 422 337 C438 379 499 369 548 311"/><path id="tip" class="stroke" d="M531 315 Q543 312 549 308 L546 329"/></svg>
+  </div>
+  <div id="bind" class="scene" hidden>
+    <div class="copy"><h2>Bind a layer<br>in the preview.</h2><p>Select a text layer, then click 54 in the seventh data row.</p></div>
+    <div class="layer-wrap"><div class="cap">Figma layer name</div><div class="binding"><i style="font:italic 24px Georgia">T</i><span>Home runs <b>#HR.7</b></span></div></div>
+    <div class="panel"><img src="preview.png" alt="Plugin preview with the batting worksheet"><div class="cell-outline"></div></div>
+    <svg class="pointer" viewBox="0 0 24 29"><use href="#pointer-shape"/></svg>
+  </div>
+  <div id="full" class="scene" hidden>
+    <div class="copy"><h2>Eight seasons.<br>One sync.</h2><p>The batting sheet fills the stats, loads player photos, and swaps the team badges.</p><div class="keys"><span>#Season</span><span>#Image</span><span>#Team</span></div></div>
+    <div class="table-shell"><div class="table-title">Table // batting</div><img src="batting-template.png" alt="Batting table with empty text layers"><img class="after" src="batting-table.png" alt="Completed Playground batting table"></div>
+  </div>
+  <div id="action" class="scene" hidden>
+    <h2 class="act-title"></h2>
+    <div class="panel"><img src="preview.png" alt=""><img class="review-shot" src="review.png" alt=""><img class="result-shot" src="result.png" alt=""><div class="cell-outline"></div></div>
+    <div class="score"></div><div class="act-layer"></div>
+    <svg class="pointer" viewBox="0 0 24 29"><use href="#pointer-shape"/></svg>
+  </div>
+  <div class="folio"><span id="foot"></span><span id="tail"></span></div>
+</main>
+<template id="card"><div class="top"><span>BATTING</span><span>2024</span></div><div class="number">54</div><div class="stat">Home runs</div><img class="ball" src="baseball.webp" alt=""><div class="byline"><strong>Shohei Ohtani</strong><small>LOS ANGELES</small></div></template>
+<script>
+  const one = s => document.querySelector(s);
+  for (const card of document.querySelectorAll('.score')) card.append(one('#card').content.cloneNode(true));
+  const captions = {
+    intro: ['Google Sheets → Figma', 'Batting worksheet', 'Figma scorecard'],
+    bind: ['Click to bind', 'Column HR  /  Data row 7', 'Sheets to Layers preview'],
+    full: ['Playground', 'Sheets to Layers Playground', 'Batting worksheet'],
+    action: ['Walkthrough', 'Sheets to Layers preview', 'Figma scorecard']
+  };
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const ease = x => { const t = clamp(x); return t*t*(3-2*t); };
+  function show(id) {
+    for(const n of document.querySelectorAll('.scene')) n.hidden = n.id !== id;
+    const [section,foot,tail] = captions[id];
+    one('#section').textContent=section; one('#foot').textContent=foot; one('#tail').textContent=tail;
+  }
+  const lead = one('#lead'), length = lead.getTotalLength();
+  function drawLead(amount) {
+    lead.style.strokeDasharray = length; lead.style.strokeDashoffset = length*(1-amount);
+    one('#tip').style.opacity=clamp((amount-.91)/.09);
+  }
+  function still(id) { show(id); drawLead(1); one('.table-shell .after').style.clipPath='none'; }
+  function frame(t) {
+    if(t<4.6) {
+      show('intro'); drawLead(ease((t-.25)/1.55)); return;
+    }
+    if(t>=17.5) {
+      show('full');
+      const reveal = ease((t-18.5)/1.4);
+      one('.table-shell .after').style.clipPath='inset(0 0 '+100*(1-reveal)+'% 0)';
+      return;
+    }
+    show('action');
+    const bound=t>=7.55, reviewed=t>=11.0, filled=t>=14.4;
+    one('.act-title').innerHTML=filled?'The layer now<br>reads 54.':reviewed?'Sync the layer.':bound?'Review the sync.':'Click the 2024<br>home run total.';
+    one('.act-layer').textContent=bound?'T   Home runs #HR.7':'T   Home runs';
+    one('#action .number').textContent=filled?'54':'—';
+    one('.review-shot').hidden=!reviewed;
+    one('.result-shot').hidden=!filled;
+    one('#action .cell-outline').hidden=!bound||reviewed;
+    const p=one('#action .pointer');
+    const lerp=(a,b,v)=>a+(b-a)*ease(v);
+    let x=lerp(397,315,(t-5.2)/2), y=lerp(422,384,(t-5.2)/2);
+    if(t>8.8){x=lerp(315,170,(t-8.8)/1.7);y=lerp(384,469,(t-8.8)/1.7);}
+    if(reviewed){x=lerp(170,153,(t-12.6)/.9);y=469;}
+    p.style.left=x+'px';p.style.top=y+'px';p.style.opacity=filled?'0':'1';
+    const click=[7.55,11,14.4].reduce((m,k)=>Math.max(m,clamp(1-Math.abs(t-k)/.2)),0);
+    p.style.transform='scale('+(1-.24*click)+')';p.style.transformOrigin='top left';
+    one('#action .score').style.transform='scale('+(0.96+0.025*Math.sin(Math.PI*clamp((t-14.4)/.45)))+')';
+  }
+  window.still=still; window.frame=frame; still('intro');
+</script>
+</html>
