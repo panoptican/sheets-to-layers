@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a change to how Sheets to Layers works.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do?
+      description: Describe what’s in your sheet, what you’re building in Figma, and where you get stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would you like the plugin to do?
+      description: A sample row and the result you’d like to see on the canvas can help.

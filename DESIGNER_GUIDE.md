@@ -1,6 +1,6 @@
 # Sheets to Layers — Designer Guide
 
-Start with the [quick start](README.md#get-started) for your first sync. This guide covers:
+For your first sync, [try the scorecard in the Playground](README.md#try-the-scorecard).
 
 - [Preview and click to bind](#preview-and-click-to-bind)
 - [Layer names and row selection](#layer-names-and-row-selection)
@@ -11,6 +11,7 @@ Start with the [quick start](README.md#get-started) for your first sync. This gu
 - [Repeating layouts](#repeating-layouts)
 - [Using multiple worksheets](#using-multiple-worksheets)
 - [Re-syncing](#re-syncing)
+- [Where your data goes](#where-your-data-goes)
 - [Troubleshooting](#troubleshooting)
 
 ## Preview and click to bind
@@ -176,9 +177,19 @@ You can also apply a worksheet through the [preview](#preview-and-click-to-bind)
 
 ## Re-syncing
 
-After editing your sheet, reopen the plugin and click **Fetch & Sync**. The plugin remembers your last URL as a convenience, but that recent URL is not the authority for document re-sync. After a successful or partial completed run, the document stores the source URL, spreadsheet identity, scope, exact roots, page identity when applicable, default worksheet, orientation choices, and blank-text policy. Synced layers also offer **Re-Sync Google Sheets Data** through Figma's relaunch action for a targeted repeat of that saved scope. The saved configuration is updated only after the operation completes, including image settlement; cancelled or incomplete runs leave the previous configuration intact.
+After editing your sheet, choose **Re-Sync Google Sheets Data** in the same Figma file. The file remembers the source sheet, scope, target layers or page, default worksheet, orientation, and blank-text settings from the last successful or partially successful sync. The plugin saves these after it finishes processing images. If you cancel a run, the next re-sync uses the previous completed run’s settings.
+
+To choose a new scope or sheet, reopen the plugin and use **Fetch & Sync**. The URL field starts with the most recent link you used.
 
 Re-sync uses the saved roots even if another page is currently active. If a saved page or layer root was removed, the review reports the missing root and retains the intended scope. If all saved roots are gone, the operation stops until you choose a new explicit scope; it never widens to the current page. **Refresh** starts a new fetch from the current URL and snapshot. **Retry failed** reuses the original completed plan and row choices for only failed bindings, without rerunning repeat-frame structure changes. If a target changed since review, retry skips it and asks you to refresh.
+
+## Where your data goes
+
+The plugin sends the spreadsheet ID, worksheet names, and any bound image URLs to a Cloudflare Worker run by the maintainer. The Worker fetches the requested data and sends it back to Figma. It has no storage of its own. It marks sheet responses for immediate use only and allows clients to cache images for 24 hours.
+
+The Worker uses your IP address to limit requests per minute. Cloudflare keeps request logs for up to seven days. These record the time and outcome of a request and may include your IP address. The Worker’s logging configuration redacts the query string containing the spreadsheet ID, worksheet name, or image URL.
+
+To send requests through a server you control, [host your own Worker and build the plugin with its URL](worker/README.md#3-configure-the-plugin).
 
 ## Troubleshooting
 

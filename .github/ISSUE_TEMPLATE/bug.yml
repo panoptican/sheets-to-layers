@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a problem fetching a sheet, binding a layer, or syncing a design.
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: If you used the Playground, give the worksheet and Figma layer name. For your own file, a sample column, cell value, and layer name are enough.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect, and what happened?
+      description: Include any message you saw in the preview, review, or sync result.
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Which sync scope did you use?
+      options:
+        - Current selection
+        - Current page
+        - Entire document
+        - Unsure or didn’t reach this step
+  - type: input
+    id: environment
+    attributes:
+      label: Where were you running Figma?
+      placeholder: For example, Figma Desktop on macOS or Chrome on Windows

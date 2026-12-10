@@ -1,53 +1,52 @@
-# Sheets to Layers for Figma
+# Sheets to Layers
 
-Fill your Figma designs with Google Sheets data: update text, load images, swap components, and repeat layouts.
+Fill a Figma design with data from Google Sheets. The same batting sheet can supply one number on a scorecard or eight seasons of stats, player photos, and team badges for a table. When the numbers change, edit the sheet and sync again.
 
-## Get started
+[Open the Figma plugin](https://www.figma.com/community/plugin/1583237911043000951) · [Try the Playground](https://www.figma.com/community/file/1712882526129001251) · [Report a bug or request a feature](https://github.com/panoptican/sheets-to-layers/issues/new/choose)
 
-Find **Sheets to Layers** in Figma Community, then open it from the **Plugins** menu in your design file.
+![The 2024 row of the batting worksheet shows 54 in the HR column. An arrow points from that cell to 54 on Shohei Ohtani’s Figma scorecard.](community/02-cell-to-scorecard.png)
 
-1. **Prepare your sheet.** Put column headers in the first row, such as `Name`, `Price`, and `Photo`, with one item per row below. Set sharing to **Anyone with the link → Viewer** and copy the URL.
-2. **Name your Figma layers.** Add `#` followed by a column header: `#Name` on a text layer, or `#Photo` on a shape to load an image URL.
-3. **Choose what to update.** Select your layers or frame, paste the sheet URL into the plugin, and choose **Update current selection only**. You can also sync the current page or entire document. A page scope follows that page; a selection or document scope saves the exact roots used for the completed run.
-4. **Click Fetch & Sync.** The plugin fills the bound layers with your sheet data.
+## Try the scorecard
 
-```text
-#Name       → Text from the Name column
-#Name.2     → The second data row, excluding the header
-#Photo      → Image fill from a URL in the Photo column
-```
+1. Duplicate the Playground and copy the URL of its sample Google Sheet. In your copy of the Figma file, select the dash above **Home runs** on the editable scorecard.
+2. Open **Sheets to Layers**, paste the URL, choose **Current selection**, and click **Fetch**. In the preview, find the 2024 row on the **batting** tab.
+3. Click **54** in the **HR** column. The text layer’s name now ends in `#HR.7`, which tells the plugin to use the seventh data row. Click **Review sync**, then **Sync layers**. The dash on the card becomes **54**.
 
-**Prefer to bind visually?** Choose your sync scope, then click **Fetch** to preview the sheet. Select a Figma layer and click a column header to bind it, or a cell to bind a specific row. Click **Review sync** when ready. The review lists proposed repeat-frame changes and data or layer issues; blocking issues must be resolved or explicitly excluded before **Sync layers** is enabled. Data settings remain available from the review and automatically refresh it when saved.
+To fill all eight seasons, select the batting table, reopen the plugin, and choose **Current selection** and **Fetch & Sync**. Look for the same 54 beside the LAD badge in the 2024 row. [Watch the 30-second walkthrough](community/05-walkthrough.mp4)
 
-**Updating later?** Edit your sheet, reopen the plugin, and click **Fetch & Sync** again. The plugin remembers the last URL for convenience. After a completed successful or partial run, Figma's **Re-Sync Google Sheets Data** relaunch command uses the saved source, scope, worksheet, and interpretation settings. A failed or cancelled run does not replace that saved configuration. If saved roots no longer exist, review the warning and choose a new explicit scope; the plugin does not widen the sync to the current page automatically.
+## Using it in your own file
 
-**Where your data goes.** The plugin reads your sheet through a proxy server, a Cloudflare Worker run by the plugin's maintainer, rather than directly from Google. The Worker fetches the sheet and any image URLs your layers are bound to, then passes the results back to the plugin. It has no storage of its own, so it does not keep sheet contents or images, and it uses your IP address only to limit how many requests one address can make per minute. Cloudflare keeps request logs for up to seven days. The logs record when a request was made and how it ended, may include your IP address, and leave out the spreadsheet ID, worksheet names, and image URLs. If your sheet shouldn't pass through someone else's server, [host your own Worker](worker/README.md) and build the plugin from source to use it.
+For a product card, give your sheet a Price column and a Photo column, with one product per row below the headers. In Google Sheets, set sharing to **Anyone with the link → Viewer** and copy the sheet URL.
 
-**Limits and networking.** A fetch can include up to 200 worksheet tabs, 100,000 cells per worksheet, and 500,000 cells across the imported spreadsheet. The preview shows up to 2,000 cells at a time and paginates larger tables. The default Worker accepts spreadsheet IDs from 20 to 200 characters, limits sheet responses to 5 MiB and images to 20 MiB, and accepts PNG, JPEG, or GIF image data over HTTPS. The plugin keeps at most three worksheet tasks, four image requests, and six upstream requests in flight at once. Image requests for the same URL within one run share a fetch; each bound layer still receives its own result. When Worker mode is disabled, JSONP applies the same estimated 5 MiB UTF-8 payload and 100,000-cell checks after the script executes; worksheet discovery is a bounded `gid` probe and may omit tabs with other IDs. Use Worker/API-key mode for complete discovery.
+In Figma, name a text layer `#Price` to show the price and a rectangle `#Photo` to load the image from the URL in the Photo column. Select the card, paste the sheet URL into the plugin, choose **Current selection**, and click **Fetch & Sync**.
 
-Cancelling stops work at the next safe boundary, so layers already changed can remain changed. The result is marked cancelled and the saved completed-sync configuration is left untouched. There is no plugin rollback action; use Figma's normal **Undo** command when you need to undo mutations that already occurred.
+For a grid of cards, put one card inside an Auto Layout frame and add `@#` to the frame’s name. The plugin uses that card as the template for the other rows. The [designer guide](DESIGNER_GUIDE.md) covers repeating layouts, component swaps, styling, and working with multiple worksheet tabs.
 
-## Go further
+After you edit the sheet, choose **Re-Sync Google Sheets Data** in the same Figma file to repeat the last completed sync with its saved scope and settings.
 
-- [Designer guide](DESIGNER_GUIDE.md): preview controls, layer naming, and row selection.
-- [Images and components](DESIGNER_GUIDE.md#loading-images): image fills, component names, and variants.
-- [Styling](DESIGNER_GUIDE.md#styling-with-special-values): colors, visibility, dimensions, and typography.
-- [Repeating layouts and worksheets](DESIGNER_GUIDE.md#repeating-layouts): generate cards from rows and use multiple tabs.
-- [Troubleshooting](DESIGNER_GUIDE.md#troubleshooting): sheets, bindings, fonts, and images.
+The hosted plugin sends sheet and image requests through a Cloudflare Worker run by the maintainer. For details about storage, logs, and running your own proxy, see [where your data goes](DESIGNER_GUIDE.md#where-your-data-goes).
+
+## Troubleshooting and support
+
+- **The plugin can’t open the sheet.** Try opening the sheet link in a signed-out browser window. If Google asks for access, check the sheet’s sharing settings.
+- **A layer shows the wrong row.** Click the intended cell in the preview to bind that row. Row numbers start at 1 below the header, so `#Price.2` uses the second price.
+- **Some layers changed before you cancelled.** Use Figma’s **Undo** to reverse the changes the plugin had already applied.
+
+[More troubleshooting](DESIGNER_GUIDE.md#troubleshooting) · [Search existing issues](https://github.com/panoptican/sheets-to-layers/issues)
 
 ## Development
 
-With Node.js, npm, and Figma Desktop installed, run these commands from the project folder:
+Use the Node.js version in [.nvmrc](.nvmrc). Run these commands from the project folder to install the dependencies and build the plugin.
 
 ```sh
-npm install
-npm run dev
+npm ci
+npm run build
 ```
 
-In Figma, choose **Plugins → Development → Import plugin from manifest** and select this project's `manifest.json`. Run **Sheets to Layers** from the **Development** menu.
+In Figma Desktop, choose **Plugins → Development → Import plugin from manifest** and select this project’s `manifest.json`. Open **Sheets to Layers** from the Development menu. While editing, use `npm run dev` to rebuild on save.
 
-See the [development guide](DEVELOPMENT.md) for build commands, tests, and architecture, or [Worker setup](worker/README.md) to host your own proxy.
+Run `npm run typecheck` and `npm test` to check your changes. The [development guide](DEVELOPMENT.md) covers the browser tests, build, and Worker setup.
 
 ## License
 
-[MIT](LICENSE). Inspired by [Google Sheets Sync](https://docs.sheetssync.app/).
+[MIT](LICENSE). Inspired by [Google Sheets Sync](https://docs.sheetssync.app/) by [Dave Williames](https://www.figma.com/@Dave).
