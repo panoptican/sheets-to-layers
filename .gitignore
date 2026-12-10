@@ -38,9 +38,18 @@ coverage/
 .dev.vars.*
 !.dev.vars.example
 
-# Local artwork and reference files (published media lives in community/)
+# Local artwork and reference files
 /assets/
 /reference/
+
+# Figma Community publishing files. The README uses the scorecard and video.
+/community/source/
+/community/01-cover.png
+/community/03-bind-in-preview.png
+/community/04-batting-table.png
+/community/README.md
+/community/playground-description.md
+/community/plugin-description.md
 
 # Local planning and agent files
 tickets/
