@@ -1,5 +1,3 @@
-Fill two Figma tables with Shohei Ohtani’s batting and pitching stats using the [Sheets to Layers plugin](https://www.figma.com/community/plugin/1583237911043000951). The sample Google Sheet supplies the numbers, player photos, and team badges.
+Put Shohei Ohtani’s 2024 home run total on a Figma scorecard with the [Sheets to Layers plugin](https://www.figma.com/community/plugin/1583237911043000951). Duplicate this file and open the sample Google Sheet. The walkthrough shows how to select the dash on the scorecard and bind it to a cell in the HR column. After you sync, the card reads 54 home runs.
 
-Duplicate this file and try binding the home run total to the blank scorecard. To sync all eight seasons, select the batting table under **Fill the batting table**. Paste the sample Google Sheet URL into the plugin, choose **Current selection**, and click **Fetch & Sync**.
-
-Look for 54 home runs in the 2024 row, then inspect that text layer’s name. The `#HR` tells the plugin which column to read. There’s a cheat sheet in the file for when you’re ready to try this with your own layers.
+Then try all eight seasons at once. Select the batting table, choose **Current selection** in the plugin, and click **Fetch & Sync**. Look for the same total in the 2024 row beside the LAD badge. There’s also a pitching table to try and a layer name cheat sheet for your own designs.
