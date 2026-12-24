@@ -173,7 +173,12 @@ function Review() {
                 {repeatSummaryText(line)}
               </p>
             ))}
-            {plan.issues.map((issue) => (
+            {plan.issues.map((issue) => issue.code === 'repeat-limit' ? (
+              // Nothing to exclude: the plugin already leaves the extra cards out.
+              <p key={issue.id} className="result-warning repeat-limit">
+                {issue.message}
+              </p>
+            ) : (
               <div
                 key={issue.id}
                 className={`issue ${issue.blocking ? 'blocking' : ''}`}

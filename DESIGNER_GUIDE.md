@@ -44,7 +44,7 @@ The review screen is the last step before applying a sync. It can show:
 - blocking errors such as missing roots, labels, worksheets, fonts, image targets, or component targets; and
 - warnings that can be excluded when you accept the affected operation being skipped.
 
-Select **Exclude** only for an issue you have reviewed. Exclusion skips its affected operation; it does not repair the source or layer. Repeat-frame removals always require this review. An empty worksheet never removes the only reusable repeat template: the repeat is skipped with a warning so you can decide what to do.
+Select **Exclude** only for an issue you have reviewed. Exclusion skips its affected operation; it does not repair the source or layer. Adding or removing repeated cards always requires this review, including during a re-sync. An empty worksheet never removes the only reusable repeat template: the repeat is skipped with a warning so you can decide what to do.
 
 After **Sync layers**, image fills are fetched and applied before the final result is emitted. The result reports changed, unchanged, skipped, and failed layers. If you cancel, earlier mutations can remain in the document; use Figma's normal **Undo** command if you need to reverse them. The plugin does not provide an automatic rollback.
 
@@ -157,7 +157,25 @@ ProductCards @# // Products
        └─ #Photo
 ```
 
-With five Name values in Products, the frame gets five cards. The first bound column determines the count. Syncing adds copies of the first child or removes excess children to match that count. If the source column has no values, the plugin preserves the only template child and reports that repetition was skipped. Any non-empty removal is shown in preflight and requires review before it can be applied.
+With five Name values in Products, the frame gets five cards. The first bound column determines the count. Syncing adds copies of the first child or removes excess children to match that count. If the source column has no values, the plugin preserves the only template child and reports that repetition was skipped. Any cards to add or remove are listed in the review before anything changes.
+
+### Limits on new cards
+
+A very long sheet could add enough layers to freeze Figma, so each sync has limits:
+
+| Limit | Amount | If you reach it |
+|-------|--------|-----------------|
+| Cards in one frame | 250 | Split the rows across worksheet tabs and give each tab its own frame. |
+| New cards in one sync | 500 | Select fewer frames and sync them in turns. |
+| New layers in one sync | 5,000 | Select fewer frames and sync them in turns, or use fewer layers in each card. |
+
+New layers include every layer inside each new card. For example, 100 new cards with 20 layers each add 2,000 layers.
+
+If a frame would go past a limit, the plugin adds no cards to that frame. The cards already there still update, and so do your other frames. The review names the frame, the limit, and what to do next.
+
+The limits only count what a sync adds. A frame that already has more than 250 cards keeps syncing: its cards update, and extra cards are removed if the sheet gets shorter. It won't gain cards while the sheet has more than 250 rows for it.
+
+If someone edits a card template while a sync is running and the new cards would then go past a limit, the plugin stops filling that frame and takes its new cards back out. Check the template, then sync again.
 
 ## Using multiple worksheets
 
@@ -202,6 +220,7 @@ To send requests through a server you control, [host your own Worker and build t
 - **Images not loading:** Check that the URL is public and returns image data. Some hosts block image requests.
 - **Component not swapping:** Check the component name or variant properties. Property-only variants apply to the current instance's component set; use a qualified `Family/Property=Value` value for another family. Resolve duplicate names or component sets reported by preflight.
 - **Frame not repeating:** Enable Auto Layout, add `@#`, and include a child template with at least one matching binding.
+- **Some rows have no card:** The frame reached a [limit on new cards](#limits-on-new-cards). The review and the result say which limit and what to do.
 - **Unexpected repeat removal:** Review the preflight removal list. Empty source data preserves the template and skips repetition; non-empty removals require explicit review.
 - **Cancelled sync changed some layers:** Cancellation does not roll back mutations already completed. Use Figma's **Undo** command, then start a fresh sync if needed.
 

@@ -4,7 +4,7 @@ import type {
 } from './types';
 import { IndexTracker } from './index-tracker';
 import { normalizeLabel, parseLayerName, resolveInheritedParsedName } from './parser';
-import { planRepeatFrame, type RepeatPlan } from './repeat-frame';
+import { createRepeatUsage, planRepeatFrame, type RepeatPlan } from './repeat-frame';
 import { cacheComponent, cacheComponentSet, resolveComponentTarget } from './component-swap';
 import { canHaveImageFill, isImageUrl } from './image-sync';
 import { hasAnyParsedType, parseChainedSpecialTypes } from './special-types';
@@ -246,6 +246,9 @@ export async function prepareSync(options: PrepareOptions): Promise<PreparedSync
   const repeats: RepeatChange[] = [];
   const bindings: PlannedBinding[] = [];
   const repeatOperations: PlannedRepeat[] = [];
+  const repeatUsage = createRepeatUsage();
+  /** Frames stopped by a limit for the same reason share one review message. */
+  const limitIssueIds = new Map<string, string>();
   const defaultWorksheet = preferences.defaultWorksheet || snapshot.data.activeWorksheet;
   const dataForIndex = { ...snapshot.data, activeWorksheet: defaultWorksheet };
   const tracker = new IndexTracker(dataForIndex);
@@ -376,7 +379,7 @@ export async function prepareSync(options: PrepareOptions): Promise<PreparedSync
         operation.skipReason = `Repeat worksheet "${worksheetName}" is unavailable or ambiguous.`;
         operation.issueId = issue(issues, 'repeat-worksheet', operation.skipReason, bindingId, node);
       } else {
-        const plan = planRepeatFrame(node as FrameNode, worksheet);
+        const plan = planRepeatFrame(node as FrameNode, worksheet, repeatUsage);
         Object.freeze(plan.removeIds);
         operation.plan = Object.freeze(plan);
         repeats.push({
@@ -388,7 +391,14 @@ export async function prepareSync(options: PrepareOptions): Promise<PreparedSync
         });
         operation.skipReason = plan.error || plan.warning;
         if (plan.error) operation.issueId = issue(issues, 'repeat-invalid', plan.error, bindingId, node);
-        if (plan.warning) operation.issueId = issue(issues, 'repeat-empty', plan.warning, bindingId, node, false);
+        if (plan.limited && plan.warning) {
+          const issueId = limitIssueIds.get(plan.warning) ??
+            issue(issues, 'repeat-limit', plan.warning, bindingId, node, false);
+          limitIssueIds.set(plan.warning, issueId);
+          operation.issueId = issueId;
+        } else if (plan.warning) {
+          operation.issueId = issue(issues, 'repeat-empty', plan.warning, bindingId, node, false);
+        }
         if (!plan.error && !plan.warning) {
           children = children.slice(0, plan.targetCount);
           while (children.length < plan.targetCount) children.push((node as FrameNode).children[0]);
@@ -425,7 +435,7 @@ export async function prepareSync(options: PrepareOptions): Promise<PreparedSync
     preferences, totalBindings: bindings.length,
     matchedBindings: bindings.filter((entry) => entry.value !== undefined && !entry.issueId).length,
     issues, repeats,
-    requiresConfirmation: repeats.some((repeat) => repeat.removals > 0) || issues.length > 0,
+    requiresConfirmation: repeats.some((repeat) => repeat.additions > 0 || repeat.removals > 0) || issues.length > 0,
   };
   const scopeFingerprint = await fingerprintNodes(resolved.nodes, signal);
   if (scopeFingerprint !== startingScopeFingerprint) {

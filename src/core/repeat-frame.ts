@@ -20,8 +20,69 @@
 import type { Worksheet, SyncError } from './types';
 import { parseLayerName, matchLabel } from './parser';
 import { yieldToUI } from './performance';
+import { repeatDisplayName } from './result-summary';
 
 const REPEAT_EDIT_BATCH_SIZE = 50;
+
+/**
+ * Ceilings on what sheet data can add to a document. They count only new cards
+ * and layers, so a frame that is already past a limit keeps syncing.
+ */
+export const REPEAT_LIMITS = Object.freeze({
+  /** A sync cannot grow one frame past this many cards. */
+  cardsPerFrame: 250,
+  /** New cards across every repeat frame in one sync. */
+  cardsPerSync: 500,
+  /** New layers across every repeat frame in one sync, counting layers inside cards. */
+  layersPerSync: 5_000,
+});
+
+/** Running total of what one sync has added, shared by all of its repeat frames. */
+export interface RepeatUsage {
+  cards: number;
+  layers: number;
+}
+
+export function createRepeatUsage(): RepeatUsage {
+  return { cards: 0, layers: 0 };
+}
+
+/** Count a node and its descendants, stopping as soon as the count passes `max`. */
+function countLayers(node: BaseNode, max: number): number {
+  let count = 0;
+  const pending: BaseNode[] = [node];
+  while (pending.length > 0 && count <= max) {
+    const current = pending.pop()!;
+    count++;
+    if ('children' in current) {
+      for (const child of (current as ChildrenMixin).children) pending.push(child);
+    }
+  }
+  return count;
+}
+
+/** Explain why this frame cannot grow, or return undefined when it can. */
+function growthLimitMessage(
+  frame: FrameNode, targetCount: number, additions: number, usage: Readonly<RepeatUsage>
+): string | undefined {
+  const { cardsPerFrame, cardsPerSync, layersPerSync } = REPEAT_LIMITS;
+  const start = `This sync adds no cards to "${repeatDisplayName(frame.name)}"`;
+  const kept = 'Cards already in the frame still update.';
+  if (targetCount > cardsPerFrame) {
+    return `${start}. The sheet has ${targetCount.toLocaleString('en-US')} rows for it, and a sync can fill a frame to ${cardsPerFrame} cards at most. ` +
+      `${kept} To show every row, split the rows across worksheet tabs and give each tab its own frame.`;
+  }
+  if (usage.cards + additions > cardsPerSync) {
+    return `${start}. One sync can add ${cardsPerSync} cards in total, and this frame would go past that. ` +
+      `${kept} To add the rest, select fewer frames and sync them in turns.`;
+  }
+  const remaining = layersPerSync - usage.layers;
+  if (additions * countLayers(frame.children[0], remaining) > remaining) {
+    return `${start}. One sync can add ${layersPerSync.toLocaleString('en-US')} layers in total, and this frame would go past that. ` +
+      `${kept} To add the rest, select fewer frames and sync them in turns, or use fewer layers in each card.`;
+  }
+  return undefined;
+}
 
 // ============================================================================
 // Types
@@ -68,10 +129,15 @@ export interface RepeatPlan {
   removals: number;
   removeIds: readonly string[];
   warning?: string;
+  /** True when `warning` explains a growth limit; the frame keeps its current cards. */
+  limited?: boolean;
   error?: string;
 }
 
-export function planRepeatFrame(frame: FrameNode, worksheet: Worksheet): RepeatPlan {
+/** Plan one frame and, when it can grow, add its new cards and layers to `usage`. */
+export function planRepeatFrame(
+  frame: FrameNode, worksheet: Worksheet, usage: RepeatUsage = createRepeatUsage()
+): RepeatPlan {
   const base: RepeatPlan = {
     frameId: frame.id,
     frameName: frame.name,
@@ -100,10 +166,17 @@ export function planRepeatFrame(frame: FrameNode, worksheet: Worksheet): RepeatP
   if (targetCount === 0) {
     return { ...base, targetCount: 0, warning: 'No data; repetition skipped to preserve the template.' };
   }
+  const additions = Math.max(0, targetCount - frame.children.length);
+  if (additions > 0) {
+    const limit = growthLimitMessage(frame, targetCount, additions, usage);
+    if (limit) return { ...base, warning: limit, limited: true };
+    usage.cards += additions;
+    usage.layers += additions * countLayers(frame.children[0], REPEAT_LIMITS.layersPerSync);
+  }
   return {
     ...base,
     targetCount,
-    additions: Math.max(0, targetCount - frame.children.length),
+    additions,
     removals: Math.max(0, frame.children.length - targetCount),
     removeIds: frame.children.slice(targetCount).map((child) => child.id),
   };
@@ -282,7 +355,8 @@ export async function processRepeatFrame(
 export async function applyRepeatPlan(
   frame: FrameNode,
   plan: Readonly<RepeatPlan>,
-  signal?: { readonly aborted: boolean }
+  signal?: { readonly aborted: boolean },
+  usage: RepeatUsage = createRepeatUsage()
 ): Promise<RepeatFrameResult> {
   const result: RepeatFrameResult = {
     success: true,
@@ -310,6 +384,7 @@ export async function applyRepeatPlan(
 
   const template = frame.children[0];
   const addedChildren: SceneNode[] = [];
+  const addedLayerCounts: number[] = [];
 
   try {
     if (frame.id !== plan.frameId || frame.name !== plan.frameName ||
@@ -319,7 +394,20 @@ export async function applyRepeatPlan(
     if (plan.additions > 0) {
       for (let i = 0; i < plan.additions; i++) {
         if (signal?.aborted) throw new Error('Repeat preparation cancelled.');
+        // The design can change while this loop yields, so measure the template
+        // again before every copy instead of trusting the planned size.
+        const remaining = REPEAT_LIMITS.layersPerSync - usage.layers;
+        const layers = countLayers(template, remaining);
+        if (layers > remaining || usage.cards >= REPEAT_LIMITS.cardsPerSync ||
+          frame.children.length >= REPEAT_LIMITS.cardsPerFrame) {
+          throw new Error(`Adding cards to "${repeatDisplayName(frame.name)}" stopped because the design changed during the sync and would go past a limit: ` +
+            `${REPEAT_LIMITS.cardsPerFrame} cards in a frame, or ${REPEAT_LIMITS.cardsPerSync} new cards and ${REPEAT_LIMITS.layersPerSync.toLocaleString('en-US')} new layers in a sync. ` +
+            'The new cards in this frame were taken back out. Check the card template, then sync again.');
+        }
         const clone = template.clone();
+        usage.cards++;
+        usage.layers += layers;
+        addedLayerCounts.push(layers);
         frame.appendChild(clone);
         addedChildren.push(clone as SceneNode);
         result.childrenAdded++;
@@ -351,6 +439,8 @@ export async function applyRepeatPlan(
     for (let i = addedChildren.length - 1; i >= 0; i--) {
       try {
         addedChildren[i].remove();
+        usage.cards--;
+        usage.layers -= addedLayerCounts[i];
       } catch {
         // Best-effort rollback.
       }
