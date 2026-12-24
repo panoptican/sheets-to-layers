@@ -1,6 +1,6 @@
 /** One prepared sync pipeline for preview, apply, re-sync, and retry. */
 import type { LayerOutcome, OperationResult, OutcomeCounts } from './types';
-import { applyRepeatPlan } from './repeat-frame';
+import { applyRepeatPlan, createRepeatUsage, type RepeatUsage } from './repeat-frame';
 import { swapComponent } from './component-swap';
 import { syncTextLayer } from './text-sync';
 import { parseChainedSpecialTypes, applyChainedSpecialTypes, hasAnyParsedType } from './special-types';
@@ -78,7 +78,7 @@ async function applyRepeatOperations(
   operations: readonly PlannedRepeat[],
   excluded: Set<string>,
   warnings: string[],
-  structural: { mutations: number },
+  structural: { mutations: number; usage: RepeatUsage },
   outcomes: LayerOutcome[],
   signal?: SyncCancellationSignal
 ): Promise<void> {
@@ -91,7 +91,8 @@ async function applyRepeatOperations(
     const skip = operation.skipReason ||
       (operation.issueId && excluded.has(operation.issueId) ? 'Excluded during preflight.' : undefined);
     if (skip || !operation.plan) {
-      warnings.push(`Repeat frame "${operation.expectedName}" skipped: ${skip}`);
+      warnings.push(operation.plan?.limited && skip ? skip
+        : `Repeat frame "${operation.expectedName}" skipped: ${skip}`);
       outcomes.push({ ...base, status: 'skipped', message: skip });
       continue;
     }
@@ -109,12 +110,14 @@ async function applyRepeatOperations(
       ...operation.plan, frameId: frame.id,
       removeIds: frame.children.slice(operation.plan.targetCount).map((child) => child.id),
     } : operation.plan;
-    const result = await applyRepeatPlan(frame, executable, signal);
+    const result = await applyRepeatPlan(frame, executable, signal, structural.usage);
     const changes = result.childrenAdded + result.childrenRemoved;
     structural.mutations += changes;
     outcomes.push({ ...base, layerId: frame.id,
       status: changes > 0 ? 'changed' : result.success ? 'unchanged' : 'failed',
-      message: `Added ${result.childrenAdded}, removed ${result.childrenRemoved} repeat child(ren).`,
+      message: changes === 0 && result.error
+        ? result.error.error
+        : `Added ${result.childrenAdded}, removed ${result.childrenRemoved} repeat child(ren).`,
     });
     if (!result.success && result.error) warnings.push(result.error.error);
     warnings.push(...result.warnings);
@@ -244,7 +247,7 @@ export async function applyPreparedSync(
   const outcomes: LayerOutcome[] = [];
   const pendingImages: PendingImageRequest[] = [];
   const warnings: string[] = [];
-  const structural = { mutations: 0 };
+  const structural = { mutations: 0, usage: createRepeatUsage() };
   const repeatGroups = new Map<string | undefined, PlannedRepeat[]>();
   for (const operation of plan.repeats) {
     const group = repeatGroups.get(operation.afterBindingId) || [];

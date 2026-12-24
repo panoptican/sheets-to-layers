@@ -2,6 +2,11 @@
 
 All notable changes to Sheets to Layers will be documented in this file.
 
+## [Unreleased]
+
+- A very long sheet can no longer add enough layers to freeze Figma. A sync fills a frame to 250 cards at most, and adds at most 500 cards and 5,000 layers in total. Past a limit, the plugin adds no cards to that frame, keeps updating the cards already there, and says what to do next. Frames that already have more than 250 cards keep syncing.
+- Re-sync now shows the review before adding cards, as it already did before removing them.
+
 ## [4] - 2026-09-18
 
 This update makes Sheets to Layers safer and more predictable, especially when working across multiple worksheets, pages, or Figma files. It adds a true review step before consequential changes, makes re-sync document-aware, and substantially improves error recovery, image handling, and large-sheet performance.

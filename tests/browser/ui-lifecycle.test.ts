@@ -288,6 +288,25 @@ describe('built plugin UI lifecycle', () => {
     );
   });
 
+  it('explains a layer limit without blocking the sync', async () => {
+    fixture = await launchPluginBrowser();
+    const { page } = fixture;
+    await enterPreview(page, sheetSnapshot({ id: 'limit-snapshot', spreadsheetId: 'source-limit' }));
+    await page.locator('#sync-preview-btn').click();
+    const sync = await lastMessage(page, 'SYNC');
+    const message = 'This sync adds no cards to "Cards". The sheet has 300 rows for it, and a sync can fill a frame to 250 cards at most. ' +
+      'Cards already in the frame still update. To show every row, split the rows across worksheet tabs and give each tab its own frame.';
+    await sendPluginMessage(page, 'PREFLIGHT', preflightSummary({
+      preflightId: 'limit-preflight',
+      snapshotId: 'limit-snapshot',
+      issues: [{ id: 'limit', code: 'repeat-limit', message, severity: 'warning', blocking: false }],
+    }), { runId: sync.pluginMessage.runId });
+    expect(await page.locator('.repeat-limit').textContent()).toBe(message);
+    expect(await page.locator('.issue').count()).toBe(0);
+    expect(await page.locator('#apply-btn').isDisabled()).toBe(false);
+    if (process.env.LIMIT_SCREENSHOT) await page.screenshot({ path: process.env.LIMIT_SCREENSHOT });
+  });
+
   it('folds identical repeat lines and groups layer outcomes by name', async () => {
     fixture = await launchPluginBrowser();
     const { page } = fixture;

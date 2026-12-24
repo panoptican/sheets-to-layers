@@ -252,6 +252,23 @@ describe('main-thread operation boundary', () => {
     expect(message(fixture.messages, 'SYNC_COMPLETE', 'sync-1')?.payload.status).toBe('success');
   });
 
+  it('waits for review before a sheet adds cards', async () => {
+    const frame = createMockFrame('Cards @#', [createMockText('#Title')], [], { layoutMode: 'VERTICAL' });
+    const fixture = await createMainThreadFixture({ page: createMockPage('Page', [frame]) });
+    await fixture.sendUiMessage({ type: 'FETCH_AND_SYNC', runId: 'sync-1', payload: {
+      url: 'https://docs.google.com/spreadsheets/d/integration-test/edit', scope: 'page', preferences,
+    } });
+    await fixture.sendUiMessage({ type: 'SHEET_DATA', runId: 'sync-1',
+      payload: { data: data({ Title: ['one', 'two'] }), fetchedAt: 1 } });
+    const preflight = message(fixture.messages, 'PREFLIGHT', 'sync-1')?.payload;
+    expect(preflight?.repeats[0]).toMatchObject({ additions: 1 });
+    expect(frame.children).toHaveLength(1);
+    await fixture.sendUiMessage({ type: 'APPLY', runId: 'sync-1', payload: {
+      snapshotId: preflight.snapshotId, preflightId: preflight.preflightId, excludedIssueIds: [],
+    } });
+    expect(frame.children).toHaveLength(2);
+  });
+
   it('waits for every concurrent image reply before terminal result and metadata save', async () => {
     const first = createMockRectangle('#First');
     const second = createMockRectangle('#Second');
