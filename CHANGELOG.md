@@ -1,13 +1,19 @@
 # Changelog
 
-All notable changes to Sheets to Layers will be documented in this file.
+All notable changes to Sheets to Layers will be documented in this file. Version numbers and dates match the plugin's version history on Figma Community.
 
-## [Unreleased]
+## [6] - 2026-12-26
 
 - A very long sheet can no longer add enough layers to freeze Figma. A sync fills a frame to 250 cards at most, and adds at most 500 cards and 5,000 layers in total. Past a limit, the plugin adds no cards to that frame, keeps updating the cards already there, and says what to do next. Frames that already have more than 250 cards keep syncing.
 - Re-sync now shows the review before adding cards, as it already did before removing them.
 
-## [4] - 2026-09-18
+## [5] - 2026-12-10
+
+### Added
+
+- Try Sheets to Layers on sample layers in the new Playground file.
+
+## [4] - 2026-10-13
 
 This update makes Sheets to Layers safer and more predictable, especially when working across multiple worksheets, pages, or Figma files. It adds a true review step before consequential changes, makes re-sync document-aware, and substantially improves error recovery, image handling, and large-sheet performance.
 
@@ -61,3 +67,16 @@ This update makes Sheets to Layers safer and more predictable, especially when w
 - The hosted Worker validates image protocols, redirects, response types, signatures, and sizes; rejects credentials and obvious private, local, self, or proxy destinations; and quotes worksheet names correctly in Google Sheets ranges.
 - The optional third-party image proxy fallback and its settings have been removed. The plugin now uses its hosted Worker automatically.
 - Added integration coverage for the Figma host boundary, the built plugin UI in Chromium, the Worker, cancellation, and document isolation.
+
+## [3] - 2026-05-15
+
+- Text layers now automatically show when their linked sheet cell has content and hide when the cell is empty, matching the original Google Sheets Sync behavior.
+- Fixed the hosted Google Sheets proxy after a disabled API key caused public sheets to fail loading.
+
+## [2] - 2025-12-29
+
+- Image sync now preserves the original scale mode (FIT, CROP, TILE, etc.) instead of always resetting to FILL.
+
+## [1] - 2025-12-17
+
+- Initial release.
